@@ -193,6 +193,20 @@ button { font: inherit; color: inherit; }
 .avatar.mat { background: #fff; color: var(--male); border: 2px dashed var(--male); }
 .avatar.nu.mat { color: var(--female); border-color: var(--female); }
 
+/* ---------- Nhắc nhở ---------- */
+.remind-card {
+  display: flex; align-items: center; gap: 14px; width: 100%; margin-top: 16px; padding: 14px 16px;
+  background: linear-gradient(135deg, #fff8e1, #fdecc8); border: 1px solid #ecd28a; border-radius: var(--radius);
+  text-align: left; cursor: pointer; box-shadow: var(--shadow);
+}
+.remind-card b { display: block; color: var(--red-dark); font-size: 1.02rem; }
+.remind-card small { display: block; color: var(--muted); font-size: .85rem; line-height: 1.4; }
+.remind-icon { font-size: 1.8rem; flex: none; }
+.remind-card:active { transform: scale(.99); }
+.steps { margin: 10px 0 0; padding-left: 22px; }
+.steps li { margin: 8px 0; }
+.os-note { font-size: .88rem; color: var(--muted); background: var(--paper); border-radius: 12px; padding: 10px 12px; margin-top: 12px; }
+
 /* ---------- Giỗ list ---------- */
 .gio-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
 .gio-item {
@@ -411,7 +425,7 @@ label.check input { width: 22px; height: 22px; }
   .contact-list { grid-template-columns: repeat(3, 1fr); }
   .info-list { grid-template-columns: max-content 1fr; gap: 6px 16px; }
   .info-list dt { margin-top: 0; }
-  .segmented, .btn-block, .search-box.small, #doi-ngay .card, #them .menu-list { max-width: 560px; }
+  .segmented, .btn-block, .search-box.small, #ngay-gio .remind-card, #doi-ngay .card, #them .menu-list { max-width: 560px; }
   .modal { align-items: center; justify-content: center; padding: 20px; }
   .modal-box { max-width: 520px; border-radius: 20px; padding: 20px 24px 24px; }
   .sheet-handle { display: none; }

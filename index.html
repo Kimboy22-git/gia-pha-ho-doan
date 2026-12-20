@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Noto+Serif:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/style.css?v=3" />
+  <link rel="stylesheet" href="assets/style.css?v=4" />
 </head>
 <body>
   <header class="site-header">
@@ -65,6 +65,12 @@
           <a class="quick" href="#thanh-vien"><span>👥</span>Thành viên</a>
           <a class="quick" href="#lien-he"><span>📞</span>Liên hệ</a>
         </div>
+
+        <button class="remind-card" data-remind>
+          <span class="remind-icon">🔔</span>
+          <span><b>Bật nhắc ngày giỗ trên điện thoại</b><small>Đăng ký một lần, điện thoại tự báo trước mỗi ngày giỗ, lễ</small></span>
+          <span class="chev-r">›</span>
+        </button>
 
         <section class="block">
           <div class="block-head">
@@ -153,8 +159,11 @@
           <button class="seg active" data-gio-view="sap-toi">Sắp tới</button>
           <button class="seg" data-gio-view="theo-thang">Theo tháng</button>
         </div>
-        <button class="btn btn-primary btn-block" id="ics-download">📅 Thêm tất cả ngày giỗ vào lịch điện thoại</button>
-        <p class="muted center small-text">Điện thoại sẽ tự nhắc trước 1 ngày.</p>
+        <button class="remind-card" data-remind>
+          <span class="remind-icon">🔔</span>
+          <span><b>Nhận thông báo trên điện thoại</b><small>Tự nhắc trước 3 ngày và trước 1 ngày, lúc 8 giờ sáng</small></span>
+          <span class="chev-r">›</span>
+        </button>
         <div id="gio-list"></div>
       </div>
     </section>
@@ -224,6 +233,7 @@
       <div class="container">
         <div class="page-head"><h1>Thêm</h1></div>
         <nav class="menu-list">
+          <button type="button" data-remind><span>🔔</span>Nhận thông báo ngày giỗ</button>
           <a href="#tin-tuc"><span>📰</span>Tin tức & thông báo</a>
           <a href="#doi-ngay"><span>🗓️</span>Đổi ngày Âm – Dương</a>
           <a href="#lien-he"><span>📞</span>Ban liên lạc</a>
@@ -260,8 +270,8 @@
     </div>
   </div>
 
-  <script src="data.js?v=3"></script>
-  <script src="assets/amlich.js?v=3"></script>
-  <script src="assets/app.js?v=3"></script>
+  <script src="data.js?v=4"></script>
+  <script src="assets/amlich.js?v=4"></script>
+  <script src="assets/app.js?v=4"></script>
 </body>
 </html>

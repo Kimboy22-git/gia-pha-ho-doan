@@ -1,15 +1,26 @@
-# Mỗi khi sửa nhánh main (ví dụ sửa data.js), tự cập nhật nhánh gh-pages để trang web đổi theo.
+# Mỗi khi sửa nhánh main (ví dụ sửa data.js): tạo lại file lịch giỗ và cập nhật trang web (nhánh gh-pages).
+# Chạy thêm mỗi tháng một lần để lịch luôn có đủ các năm tới.
 name: Cập nhật trang web
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: "0 1 1 * *"
+  workflow_dispatch:
 permissions:
   contents: write
 jobs:
-  sync:
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - run: git push --force origin HEAD:gh-pages
+      - name: Tạo file lịch ngày giỗ
+        run: node scripts/tao-lich.js > ngay-gio.ics
+      - name: Đưa lên nhánh gh-pages
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B gh-pages
+          git add -f ngay-gio.ics
+          git commit -m "Cập nhật trang và lịch giỗ" || true
+          git push --force origin gh-pages

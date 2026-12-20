@@ -337,12 +337,12 @@
     renderGio(b.dataset.gioView);
   }));
 
-  /* Xuất file .ics: mỗi ngày giỗ trong 10 năm tới */
-  $("#ics-download").addEventListener("click", () => {
+  /* Tải file .ics một lần (dự phòng, không tự cập nhật) */
+  function downloadIcs() {
     const pad = (n) => String(n).padStart(2, "0");
     const ymd = (d) => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`;
     const icsEsc = (s) => String(s).replace(/[\\;,]/g, (c) => "\\" + c).replace(/\n/g, "\\n");
-    const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//GiaPhaHoDoan//VI", "CALSCALE:GREGORIAN", `X-WR-CALNAME:${icsEsc(DONG_HO.tieuDe)} - Ngày giỗ`];
+    const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//GiaPhaHoDoan//VI", "CALSCALE:GREGORIAN", `X-WR-CALNAME:${icsEsc("Ngày giỗ " + DONG_HO.ten)}`];
     const n = new Date();
     const startYear = AmLich.solar2Lunar(n.getDate(), n.getMonth() + 1, n.getFullYear()).nam;
     const stamp = ymd(n) + "T000000Z";
@@ -351,10 +351,11 @@
         const d = AmLich.lunar2Solar(g.ngay, g.thang, y) || AmLich.lunar2Solar(29, g.thang, y);
         if (!d) continue;
         const end = new Date(d); end.setDate(end.getDate() + 1);
-        lines.push("BEGIN:VEVENT", `UID:gio-${i}-${y}@giapha-hodoan`, `DTSTAMP:${stamp}`,
+        lines.push("BEGIN:VEVENT", `UID:${g.person ? g.person.id : "le" + i}-${y}@gia-pha-ho-doan`, `DTSTAMP:${stamp}`,
           `DTSTART;VALUE=DATE:${ymd(d)}`, `DTEND;VALUE=DATE:${ymd(end)}`,
-          `SUMMARY:${icsEsc(g.ten)} (${g.ngay}/${g.thang} ÂL)`, `DESCRIPTION:${icsEsc(g.phu || "")}`,
-          "BEGIN:VALARM", "TRIGGER:-P1D", "ACTION:DISPLAY", `DESCRIPTION:${icsEsc("Ngày mai: " + g.ten)}`, "END:VALARM",
+          `SUMMARY:${icsEsc(g.ten)} (${g.ngay}/${g.thang} âm lịch)`, `DESCRIPTION:${icsEsc(g.phu || "")}`,
+          "BEGIN:VALARM", "TRIGGER:-P2DT16H", "ACTION:DISPLAY", `DESCRIPTION:${icsEsc("Còn 3 ngày: " + g.ten)}`, "END:VALARM",
+          "BEGIN:VALARM", "TRIGGER:-PT16H", "ACTION:DISPLAY", `DESCRIPTION:${icsEsc("Ngày mai: " + g.ten)}`, "END:VALARM",
           "END:VEVENT");
       }
     });
@@ -365,7 +366,45 @@
     a.download = "ngay-gio-ho-doan.ics";
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-  });
+  }
+
+  /* Bảng hướng dẫn đăng ký lịch giỗ để điện thoại tự nhắc */
+  function openRemind(os) {
+    const ua = navigator.userAgent;
+    os = os || (/Android/i.test(ua) ? "android" : "ios");
+    const base = new URL(".", location.href);
+    const icsUrl = new URL("ngay-gio.ics", base);
+    const webcal = icsUrl.href.replace(/^https?:/, "webcal:");
+    const gcal = "https://calendar.google.com/calendar/r?cid=" + encodeURIComponent(webcal);
+    const tab = (k, l) => `<button class="seg ${os === k ? "active" : ""}" data-os="${k}">${l}</button>`;
+    const body = os === "ios" ? `
+        <a class="btn btn-primary btn-block" href="${esc(webcal)}">🔔 Đăng ký lịch giỗ</a>
+        <ol class="steps">
+          <li>Bấm nút <b>Đăng ký lịch giỗ</b> ở trên.</li>
+          <li>Điện thoại hỏi “Đăng ký lịch?”, bấm <b>Đăng ký</b>.</li>
+          <li>Tắt mục <b>Xóa cảnh báo</b> (nếu có), rồi bấm <b>Thêm</b>.</li>
+        </ol>
+        <div class="os-note">Xong! Các ngày giỗ hiện trong ứng dụng <b>Lịch</b>, iPhone sẽ báo trước 3 ngày và 1 ngày. Khi gia phả được cập nhật, lịch trên điện thoại cũng tự đổi theo.</div>`
+      : `
+        <a class="btn btn-primary btn-block" href="${esc(gcal)}" target="_blank" rel="noopener">🔔 Thêm vào Google Lịch</a>
+        <ol class="steps">
+          <li>Bấm nút trên (đăng nhập tài khoản Google nếu được hỏi), rồi bấm <b>Thêm</b>.</li>
+          <li>Mở ứng dụng <b>Google Lịch</b> → ☰ → <b>Cài đặt</b> → chọn <b>Ngày giỗ ${esc(DONG_HO.ten)}</b>.</li>
+          <li>Bật <b>Đồng bộ hóa</b>, và ở <b>Thông báo cho sự kiện cả ngày</b> chọn <b>1 ngày trước lúc 8:00</b> (thêm 3 ngày trước nếu muốn).</li>
+        </ol>
+        <div class="os-note">Google Lịch dùng giờ nhắc theo cài đặt ở bước 3. Lịch tự cập nhật khi gia phả thay đổi (có thể chậm vài giờ).</div>`;
+    $("#modal-body").innerHTML = `
+      <div class="p-head"><span class="remind-icon">🔔</span><div><h2>Nhận thông báo ngày giỗ</h2><div class="sub">Đăng ký một lần, điện thoại tự nhắc</div></div></div>
+      <div class="segmented">${tab("ios", "📱 iPhone")}${tab("android", "🤖 Android")}</div>
+      ${body}
+      <div class="p-section"><h3>Cách khác</h3>
+        <button class="btn btn-block" data-ics-download>📥 Tải file lịch (chỉ thêm một lần, không tự cập nhật)</button>
+      </div>`;
+    $("#modal").hidden = false;
+    $(".modal-box").scrollTop = 0;
+    document.body.style.overflow = "hidden";
+  }
+  document.addEventListener("click", (e) => { if (e.target.closest("[data-remind]")) openRemind(); });
 
   /* ---------------- Đổi ngày ---------------- */
   function initConverter() {
@@ -455,6 +494,9 @@
     if (e.target.id === "modal" || e.target.closest(".modal-close")) return closeModal();
     const g = e.target.closest("[data-goto]");
     if (g) return openPerson(g.dataset.goto);
+    const os = e.target.closest("[data-os]");
+    if (os) return openRemind(os.dataset.os);
+    if (e.target.closest("[data-ics-download]")) return downloadIcs();
     const s = e.target.closest("[data-show-tree]");
     if (s) {
       const id = s.dataset.showTree;
