@@ -1,0 +1,9 @@
+{
+  "name": "Gia phả Họ Đoạn",
+  "short_name": "Họ Đoạn",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#fbf7ee",
+  "theme_color": "#7a1a1a",
+  "icons": [{ "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
