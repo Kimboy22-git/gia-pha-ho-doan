@@ -20,6 +20,8 @@
   const today = () => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); };
   const initial = (p) => { const w = p.ten.trim().split(/\s+/); return (w[w.length - 1] || "?")[0].toUpperCase(); };
   const avatar = (p) => `<span class="avatar ${p.gioiTinh === "nu" ? "nu" : ""} ${isDead(p) ? "mat" : ""}">${esc(initial(p))}</span>`;
+  const ic = (n) => `<svg class="ic"><use href="#i-${n}"/></svg>`;
+  const spouse = (p) => (p.voChong.length ? `${p.gioiTinh === "nu" ? "Chồng" : "Vợ"}: ${p.voChong.map(esc).join(", ")}` : "");
   const meta = (p) => [`Đời ${p.doi}`, years(p)].filter(Boolean).join(" · ");
 
   /* Danh sách giỗ: từng người đã mất + ngày lễ chung của họ */
@@ -70,8 +72,8 @@
       <div class="t-solar">${esc(fmtDate(t))}</div>
       <div class="t-lunar">Ngày ${al.ngay} tháng ${al.thang}${al.nhuan ? " nhuận" : ""} năm ${AmLich.canChiNam(al.nam)}</div>
       <div class="t-canchi">Ngày ${AmLich.canChiNgay(t.getDate(), t.getMonth() + 1, t.getFullYear())}</div>
-      ${homNay.length ? `<div class="t-alert">🕯️ Hôm nay: ${homNay.map((g) => esc(g.ten)).join(", ")}</div>`
-        : next ? `<div class="t-alert">🕯️ ${esc(next.ten)}: còn ${next.con} ngày</div>` : ""}`;
+      ${homNay.length ? `<div class="t-alert">${ic("incense")} Hôm nay: ${homNay.map((g) => esc(g.ten)).join(", ")}</div>`
+        : next ? `<div class="t-alert">${ic("incense")} ${esc(next.ten)}: còn ${next.con} ngày</div>` : ""}`;
 
     const soDoi = Math.max(...people.map((p) => p.doi || 0));
     $("#stats").innerHTML = [
@@ -132,10 +134,10 @@
           <span class="f-text">
             <span class="f-name">${esc(p.ten)}</span>
             <span class="f-meta">${esc(meta(p))}</span>
-            ${p.voChong.length ? `<span class="f-spouse">⚭ ${p.voChong.map(esc).join(", ")}</span>` : ""}
+            ${p.voChong.length ? `<span class="f-spouse">${spouse(p)}</span>` : ""}
           </span>
         </button>
-        ${kids.length ? `<button class="f-toggle" data-ftoggle aria-label="Xem các con">${kids.length} con<span class="chev">▾</span></button>` : ""}
+        ${kids.length ? `<button class="f-toggle" data-ftoggle aria-label="Xem các con">${kids.length} con<span class="chev">${ic("down")}</span></button>` : ""}
       </div>
       ${kids.length ? `<ul>${kids.map(familyItem).join("")}</ul>` : ""}
     </li>`;
@@ -178,7 +180,7 @@
           <div class="gen">Đời ${esc(p.doi)}</div>
           <span class="name">${esc(p.ten)}</span>
           ${years(p) ? `<div class="years">${esc(years(p))}</div>` : ""}
-          ${p.voChong.length ? `<div class="spouse">⚭ ${p.voChong.map(esc).join(", ")}</div>` : ""}
+          ${p.voChong.length ? `<div class="spouse">${spouse(p)}</div>` : ""}
         </div>
         ${kids.length ? `<button class="toggle" data-toggle title="Thu gọn / mở rộng">–</button>` : ""}
       </div>
@@ -302,9 +304,9 @@
           <span class="f-text">
             <span class="f-name">${esc(p.ten)}</span>
             <span class="f-meta">${esc(meta(p))}${p.cha && byId[p.cha] ? ` · con ${esc(byId[p.cha].ten)}` : ""}</span>
-            ${p.ngayGio ? `<span class="f-meta">🕯️ Giỗ ${esc(lunarText(p.ngayGio))}</span>` : ""}
+            ${p.ngayGio ? `<span class="f-meta gio-meta">${ic("incense")} Giỗ ${esc(lunarText(p.ngayGio))}</span>` : ""}
           </span>
-          <span class="chev-r">›</span>
+          <span class="chev-r">${ic("right")}</span>
         </li>`).join("") || `<li class="muted">Không tìm thấy ai.</li>`;
       $("#member-count").textContent = `${list.length} người`;
     };
@@ -378,7 +380,7 @@
     const gcal = "https://calendar.google.com/calendar/r?cid=" + encodeURIComponent(webcal);
     const tab = (k, l) => `<button class="seg ${os === k ? "active" : ""}" data-os="${k}">${l}</button>`;
     const body = os === "ios" ? `
-        <a class="btn btn-primary btn-block" href="${esc(webcal)}">🔔 Đăng ký lịch giỗ</a>
+        <a class="btn btn-primary btn-block" href="${esc(webcal)}">${ic("bell")} Đăng ký lịch giỗ</a>
         <ol class="steps">
           <li>Bấm nút <b>Đăng ký lịch giỗ</b> ở trên.</li>
           <li>Điện thoại hỏi “Đăng ký lịch?”, bấm <b>Đăng ký</b>.</li>
@@ -386,19 +388,19 @@
         </ol>
         <div class="os-note">Xong! Các ngày giỗ hiện trong ứng dụng <b>Lịch</b>, iPhone sẽ báo trước 3 ngày và 1 ngày. Khi gia phả được cập nhật, lịch trên điện thoại cũng tự đổi theo.</div>`
       : `
-        <a class="btn btn-primary btn-block" href="${esc(gcal)}" target="_blank" rel="noopener">🔔 Thêm vào Google Lịch</a>
+        <a class="btn btn-primary btn-block" href="${esc(gcal)}" target="_blank" rel="noopener">${ic("bell")} Thêm vào Google Lịch</a>
         <ol class="steps">
           <li>Bấm nút trên (đăng nhập tài khoản Google nếu được hỏi), rồi bấm <b>Thêm</b>.</li>
-          <li>Mở ứng dụng <b>Google Lịch</b> → ☰ → <b>Cài đặt</b> → chọn <b>Ngày giỗ ${esc(DONG_HO.ten)}</b>.</li>
+          <li>Mở ứng dụng <b>Google Lịch</b>, bấm nút menu ở góc trên bên trái → <b>Cài đặt</b> → chọn <b>Ngày giỗ ${esc(DONG_HO.ten)}</b>.</li>
           <li>Bật <b>Đồng bộ hóa</b>, và ở <b>Thông báo cho sự kiện cả ngày</b> chọn <b>1 ngày trước lúc 8:00</b> (thêm 3 ngày trước nếu muốn).</li>
         </ol>
         <div class="os-note">Google Lịch dùng giờ nhắc theo cài đặt ở bước 3. Lịch tự cập nhật khi gia phả thay đổi (có thể chậm vài giờ).</div>`;
     $("#modal-body").innerHTML = `
-      <div class="p-head"><span class="remind-icon">🔔</span><div><h2>Nhận thông báo ngày giỗ</h2><div class="sub">Đăng ký một lần, điện thoại tự nhắc</div></div></div>
-      <div class="segmented">${tab("ios", "📱 iPhone")}${tab("android", "🤖 Android")}</div>
+      <div class="p-head"><span class="remind-icon">${ic("bell")}</span><div><h2>Nhận thông báo ngày giỗ</h2><div class="sub">Đăng ký một lần, điện thoại tự nhắc</div></div></div>
+      <div class="segmented">${tab("ios", ic("mobile") + " iPhone")}${tab("android", ic("mobile") + " Android")}</div>
       ${body}
       <div class="p-section"><h3>Cách khác</h3>
-        <button class="btn btn-block" data-ics-download>📥 Tải file lịch (chỉ thêm một lần, không tự cập nhật)</button>
+        <button class="btn btn-block" data-ics-download>${ic("download")} Tải file lịch (chỉ thêm một lần, không tự cập nhật)</button>
       </div>`;
     $("#modal").hidden = false;
     $(".modal-box").scrollTop = 0;
@@ -439,11 +441,11 @@
       const ok = tel.length >= 8;
       return `<div class="contact">
         <div class="c-text"><div class="role">${esc(c.vaiTro)}</div><div class="who">${esc(c.ten)}</div><div class="phone">${esc(c.dienThoai)}</div></div>
-        <a class="call-btn ${ok ? "" : "disabled"}" ${ok ? `href="tel:${esc(tel)}"` : ""} aria-label="Gọi ${esc(c.ten)}">📞</a></div>`;
+        <a class="call-btn ${ok ? "" : "disabled"}" ${ok ? `href="tel:${esc(tel)}"` : ""} aria-label="Gọi ${esc(c.ten)}">${ic("phone")}</a></div>`;
     }).join("");
     const mau = "Họ tên:\nĐời thứ:\nCon của (cha/mẹ):\nVợ/Chồng:\nNăm sinh:\nNăm mất (nếu có):\nNgày giỗ âm lịch (nếu có):\nGhi chú:";
     $("#copy-template").addEventListener("click", async () => {
-      try { await navigator.clipboard.writeText(mau); $("#copy-done").textContent = "✅ Đã sao chép, hãy dán vào tin nhắn gửi Ban liên lạc."; }
+      try { await navigator.clipboard.writeText(mau); $("#copy-done").textContent = "Đã sao chép, hãy dán vào tin nhắn gửi Ban liên lạc."; }
       catch { $("#copy-done").textContent = "Không sao chép được, vui lòng ghi tay."; }
     });
     $("#share-btn").addEventListener("click", async () => {
@@ -472,19 +474,19 @@
     const kids = childrenOf(p.id);
     const anhEm = cha ? childrenOf(cha.id).filter((x) => x.id !== p.id) : [];
     const gio = p.ngayGio ? gioList.find((g) => g.person === p) : null;
-    const person = (x) => `<button class="p-person" data-goto="${esc(x.id)}">${avatar(x)}<span class="f-text"><span class="f-name">${esc(x.ten)}</span><span class="f-meta">${esc(meta(x))}</span></span><span class="chev-r">›</span></button>`;
+    const person = (x) => `<button class="p-person" data-goto="${esc(x.id)}">${avatar(x)}<span class="f-text"><span class="f-name">${esc(x.ten)}</span><span class="f-meta">${esc(meta(x))}</span></span><span class="chev-r">${ic("right")}</span></button>`;
     const rows = [
       ["Tên húy / tự", p.tenHuy], ["Năm sinh – mất", years(p)], ["Vợ / Chồng", p.voChong.join(", ")],
       ["Nơi an táng", p.moPhan], ["Ghi chú", p.ghiChu],
     ].filter(([, v]) => v);
     $("#modal-body").innerHTML = `
       <div class="p-head">${avatar(p)}<div><h2>${esc(p.ten)}</h2><div class="sub">Đời thứ ${esc(p.doi)} · ${p.gioiTinh === "nu" ? "Nữ" : "Nam"}${isDead(p) ? " · Đã mất" : ""}</div></div></div>
-      ${gio ? `<div class="p-gio"><b>🕯️ Ngày giỗ: ${esc(p.ngayGio.ngay)} tháng ${esc(p.ngayGio.thang)} âm lịch</b>Năm nay vào ${esc(fmtDate(gio.date))}${gio.con === 0 ? " (hôm nay)" : ` (còn ${gio.con} ngày)`}</div>` : ""}
+      ${gio ? `<div class="p-gio"><b>${ic("incense")} Ngày giỗ: ${esc(p.ngayGio.ngay)} tháng ${esc(p.ngayGio.thang)} âm lịch</b>Năm nay vào ${esc(fmtDate(gio.date))}${gio.con === 0 ? " (hôm nay)" : ` (còn ${gio.con} ngày)`}</div>` : ""}
       ${rows.length ? `<dl class="info-list">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>` : ""}
       ${cha ? `<div class="p-section"><h3>Cha / Mẹ</h3><div class="p-people">${person(cha)}</div></div>` : ""}
       ${anhEm.length ? `<div class="p-section"><h3>Anh chị em</h3><div class="p-people">${anhEm.map(person).join("")}</div></div>` : ""}
       ${kids.length ? `<div class="p-section"><h3>Các con (${kids.length})</h3><div class="p-people">${kids.map(person).join("")}</div></div>` : ""}
-      <div class="modal-actions"><button class="btn btn-primary btn-block" data-show-tree="${esc(p.id)}">🌳 Xem trong gia phả</button></div>`;
+      <div class="modal-actions"><button class="btn btn-primary btn-block" data-show-tree="${esc(p.id)}">${ic("tree")} Xem trong gia phả</button></div>`;
     $("#modal").hidden = false;
     $(".modal-box").scrollTop = 0;
     document.body.style.overflow = "hidden";
