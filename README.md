@@ -19,3 +19,5 @@ Chỉ cần sửa file **`data.js`** (bấm vào file trên GitHub → biểu t�
 - Tải file lịch `.ics` để thêm toàn bộ ngày giỗ (10 năm) vào lịch điện thoại, có nhắc trước 1 ngày.
 - Hiển thị âm lịch hôm nay, bộ đổi ngày Âm ↔ Dương.
 - Giao diện dùng tốt trên điện thoại.
+
+> Lưu ý: khi sửa file `.css`/`.js`, tăng số `?v=` trong `index.html` để điện thoại tải bản mới thay vì bản cũ đã lưu.
